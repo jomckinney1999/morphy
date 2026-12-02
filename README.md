@@ -27,7 +27,7 @@ npm run build    # static site in out/
 
 Import the repo in Vercel. It's detected as Next.js and exported as static files.
 
-One optional environment variable: `NEXT_PUBLIC_COFFEE_URL`, your Buy Me a Coffee page (for example `https://buymeacoffee.com/yourname`). Set it and the tip links appear; leave it unset and there are none.
+The tip links point at https://buymeacoffee.com/jojodoesdata by default (`lib/site.ts`). The optional `NEXT_PUBLIC_COFFEE_URL` environment variable overrides it; an empty value hides the links.
 
 ## Where things live
 
