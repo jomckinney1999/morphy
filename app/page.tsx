@@ -1,7 +1,7 @@
 import { Morphy } from "@/components/morphy";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Backdrop, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Workbench } from "@/components/workbench";
-import { CoffeeCard, CoffeeLink } from "@/components/coffee";
+import { CoffeeCard } from "@/components/coffee";
 import { COFFEE_URL } from "@/lib/site";
 import { catalogueByKind, KIND_TONE, NOT_YET } from "@/lib/formats";
 
@@ -12,7 +12,7 @@ const DEAL = [
   { icon: "user", title: "No account, no email", body: "There's nothing to sign up for. We don't know who you are, and we don't need to." },
   { icon: "tag", title: "No paid plan. Ever.", body: "No Pro tier, no credits, no \"upgrade to convert files over 100 MB\". Every feature here is the whole product, for everyone." },
   { icon: "drop", title: "No watermarks, no catch", body: "What you download is your file in its new shape. No logo stamped on it, no lower quality to push you somewhere." },
-  { icon: "eye", title: "No tracking", body: "No cookies, no analytics, no trackers following you around. The only thing this page remembers is light or dark mode." },
+  { icon: "eye", title: "No tracking", body: "No cookies, no analytics, no trackers following you around. The only things kept in your browser are your light/dark choice and, if you use the resume builder, your draft." },
 ];
 
 const DEAL_ICONS: Record<string, React.ReactNode> = {
@@ -89,25 +89,16 @@ export default function Home() {
   const catalogue = catalogueByKind();
   return (
     <>
-      <div className="backdrop" aria-hidden>
-        <span className="goo goo-a" />
-        <span className="goo goo-b" />
-        <span className="goo goo-c" />
-      </div>
-
-      <header className="nav">
-        <a href="#" className="brand" aria-label="Morphy home">
-          <Morphy size={34} />
-          <span>morphy</span>
-        </a>
-        <nav className="nav-links" aria-label="Sections">
-          <a href="#deal">The deal</a>
-          <a href="#formats">Formats</a>
-          <a href="#limits">Limits</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <ThemeToggle />
-      </header>
+      <Backdrop />
+      <SiteHeader
+        active="convert"
+        anchors={[
+          { href: "#deal", label: "The deal" },
+          { href: "#formats", label: "Formats" },
+          { href: "#limits", label: "Limits" },
+          { href: "#faq", label: "FAQ" },
+        ]}
+      />
 
       <main>
         <section className="hero">
@@ -260,13 +251,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="footer">
-        <p>
-          Morphy runs on open-source engines: ffmpeg.wasm, pdf.js, pdf-lib, mammoth, ExcelJS, fflate and heic2any. Thanks to everyone who builds them.
-        </p>
-        <p className="muted">Nothing uploaded. Nothing stored. No accounts, no cookies, no paid plans.</p>
-        <CoffeeLink className="coffee-footer">Like Morphy? Buy him a coffee</CoffeeLink>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

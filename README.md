@@ -1,6 +1,6 @@
 # Morphy
 
-A free file converter that runs entirely in your browser. Nothing is uploaded, nothing is stored, there's no account and no paid plan.
+A free file converter and resume builder that run entirely in your browser. Nothing is uploaded, nothing is stored, there's no account and no paid plan.
 
 Morphy is a static site: the converting is done on the visitor's own device by open-source engines compiled for the browser.
 
@@ -37,3 +37,5 @@ The tip links point at https://buymeacoffee.com/jojodoesdata by default (`lib/si
 - `lib/fetch-link.ts`: fetching a pasted or dragged-in link, straight from that site into the browser (no proxy, so it works where the site allows cross-site fetches).
 - `components/morphy.tsx`: the mascot and his moods (idle, hungry, chewing, happy, confused).
 - `app/page.tsx`: the page copy, including the promises, the limits and the FAQ.
+- `app/resume/` and `components/resume/`: the free resume and cover letter builder (templates, coach, job-post match, PDF/Word/text export). `lib/resume/` has its logic.
+- `components/site-chrome.tsx`: the header with the Convert / Resume tabs, the backdrop and the footer.

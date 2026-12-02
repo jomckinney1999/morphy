@@ -116,10 +116,17 @@ kbd { font-family: var(--font-mono); font-size: 0.8em; padding: 1px 6px; border-
   box-shadow: var(--shadow);
 }
 .brand { display: flex; align-items: center; gap: 6px; text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.04em; }
+.tabs { display: flex; gap: 2px; padding: 3px; margin-left: 10px; border-radius: 999px; background: rgb(var(--ink) / 0.06); }
+.tab { text-decoration: none; padding: 6px 14px; border-radius: 999px; font: 600 0.92rem var(--font-body); color: rgb(var(--ink-2)); transition: background 0.2s, color 0.2s; }
+.tab:hover { color: rgb(var(--ink)); }
+.tab.is-active { background: rgb(var(--card)); color: rgb(var(--ink)); box-shadow: 0 1px 3px rgb(24 20 33 / 0.14); }
 .nav-links { display: flex; gap: 4px; margin-left: auto; }
+.nav > .theme-btn { margin-left: auto; }
+.nav-links + .theme-btn { margin-left: 0; }
 .nav-links a { text-decoration: none; padding: 6px 12px; border-radius: 999px; font-weight: 500; font-size: 0.94rem; color: rgb(var(--ink-2)); transition: background 0.2s, color 0.2s; }
 .nav-links a:hover { background: rgb(var(--ink) / 0.06); color: rgb(var(--ink)); }
-@media (max-width: 520px) { .nav-links { display: none; } .theme-btn { margin-left: auto; } }
+@media (max-width: 860px) { .nav-links { display: none; } .nav-links + .theme-btn { margin-left: auto; } }
+@media (max-width: 420px) { .brand span { display: none; } .tabs { margin-left: 4px; } }
 
 .icon-btn {
   display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none;
