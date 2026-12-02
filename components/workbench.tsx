@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Morphy, type Mood } from "./morphy";
+import { CoffeeLink } from "./coffee";
 import { KIND_TONE, planFor, type Plan, type Target } from "@/lib/formats";
 import { FriendlyError, type Output } from "@/lib/convert/types";
 
@@ -139,6 +140,8 @@ export function Workbench() {
   };
 
   const working = items.find((i) => i.status === "working");
+  // One gentle thank-you link, on the newest finished file only.
+  const newestDone = items.find((i) => i.status === "done")?.id;
   const mood: Mood = dragging ? "hungry" : working ? "chewing" : flash ?? "idle";
   const tone = working ? KIND_TONE[working.plan.kind] : items[0] ? KIND_TONE[items[0].plan.kind] : "violet";
 
@@ -219,6 +222,9 @@ export function Workbench() {
                     </a>
                   )}
                   <button className="text-btn" onClick={() => update(it.id, { status: "ready" })}>Make it something else</button>
+                  {it.id === newestDone && (
+                    <CoffeeLink className="coffee-inline">Saved you a subscription? Buy Morphy a coffee</CoffeeLink>
+                  )}
                 </div>
               ) : (
                 <>

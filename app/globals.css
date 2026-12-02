@@ -338,6 +338,29 @@ main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
 .final-card p { color: rgb(var(--ink-2)); font-size: 1.1rem; }
 .final-card .btn { margin-left: auto; }
 
+/* ───────────── Coffee: a thank-you, never a toll ───────────── */
+.coffee-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.coffee-cup { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.coffee-cup .steam { animation: steam 2.4s ease-in-out infinite; }
+@keyframes steam { 0%, 100% { opacity: 0.2; transform: translateY(1px); } 50% { opacity: 1; transform: translateY(-1px); } }
+.coffee-inline { width: 100%; font-size: 0.9rem; font-weight: 600; color: rgb(var(--ink-2)); padding-top: 4px; }
+.coffee-inline:hover { color: rgb(var(--sun)); }
+.coffee-footer { font-weight: 600; color: rgb(var(--ink)); width: fit-content; }
+.coffee-footer:hover { color: rgb(var(--sun)); }
+.coffee-card { display: flex; align-items: center; gap: 24px; padding: 28px 32px; background: linear-gradient(120deg, rgb(var(--sun) / 0.16), rgb(var(--coral) / 0.1)); }
+.coffee-card h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; margin-bottom: 8px; }
+.coffee-card p { color: rgb(var(--ink-2)); max-width: 34rem; }
+.coffee-mug { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%; background: rgb(var(--sun)); color: #2a1a05; transform: rotate(-6deg); }
+.coffee-mug .coffee-cup { width: 46px; height: 46px; }
+.coffee-card .btn { margin-left: auto; flex: none; }
+.btn-coffee { background: rgb(var(--sun)); color: #2a1a05; box-shadow: 0 6px 0 -1px rgb(var(--coral)), 0 10px 24px -8px rgb(var(--sun) / 0.7); }
+.btn-coffee:hover { transform: translateY(-2px) rotate(-1deg); }
+.btn-coffee:active { transform: translateY(3px); box-shadow: 0 2px 0 -1px rgb(var(--coral)); }
+@media (max-width: 600px) {
+  .coffee-card { flex-direction: column; text-align: center; }
+  .coffee-card .btn { margin: 0; }
+}
+
 .footer { width: min(1080px, calc(100% - 32px)); margin: 56px auto 0; padding: 24px 0 40px; border-top: 1px solid rgb(var(--line)); font-size: 0.9rem; color: rgb(var(--ink-2)); display: grid; gap: 6px; }
 
 @media (max-width: 820px) {

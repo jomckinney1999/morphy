@@ -25,7 +25,9 @@ npm run build    # static site in out/
 
 ## Deploy
 
-Import the repo in Vercel. It's detected as Next.js and exported as static files. There are no environment variables and nothing to configure.
+Import the repo in Vercel. It's detected as Next.js and exported as static files.
+
+One optional environment variable: `NEXT_PUBLIC_COFFEE_URL`, your Buy Me a Coffee page (for example `https://buymeacoffee.com/yourname`). Set it and the tip links appear; leave it unset and there are none.
 
 ## Where things live
 

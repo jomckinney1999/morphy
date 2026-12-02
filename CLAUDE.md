@@ -4,7 +4,11 @@ Free, in-browser file converter. Next.js 15 static export (`output: "export"`), 
 
 ## The promises are product requirements
 
-The page promises: nothing uploaded, nothing stored, no account, no paid plan, no watermark, no tracking (no cookies, no analytics). Every one of those is true of the code. Don't add anything that breaks one (an upload endpoint, analytics, a cookie, an ad script, a "pro" tier, saved history) without the owner deciding to change the promise and the copy with it. The only thing in localStorage is the theme choice.
+The page promises: nothing uploaded, nothing stored, no account, no paid plan (ever: that one is the owner's decision, 2026-12-02), no watermark, no tracking (no cookies, no analytics). Every one of those is true of the code. Don't add anything that breaks one (an upload endpoint, analytics, a cookie, a tracking script, a "pro" tier, saved history) without the owner deciding to change the promise and the copy with it. The only thing in localStorage is the theme choice.
+
+The page deliberately does **not** promise "no ads"; the owner wants to keep that open. Don't write it into the copy. Any ad that ever goes on must still not track or break the promises above.
+
+**Tips, never a toll:** a Buy Me a Coffee link (`lib/site.ts`, `components/coffee.tsx`) appears on the page, in the footer and once on the newest finished conversion. It's a plain link, never their widget script (that would track every visitor), and it unlocks nothing. The URL comes from `NEXT_PUBLIC_COFFEE_URL`; while that's unset, no coffee link renders at all.
 
 Being upfront about limits is also a requirement: when a conversion can't be done, say so plainly (`NOT_YET` in `lib/formats.ts`, `FriendlyError` messages), and never claim support we don't have.
 

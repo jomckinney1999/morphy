@@ -1,6 +1,8 @@
 import { Morphy } from "@/components/morphy";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Workbench } from "@/components/workbench";
+import { CoffeeCard, CoffeeLink } from "@/components/coffee";
+import { COFFEE_URL } from "@/lib/site";
 import { catalogueByKind, KIND_TONE, NOT_YET } from "@/lib/formats";
 
 /** The promises. Each one is true of the code as it stands; keep it that way. */
@@ -10,7 +12,7 @@ const DEAL = [
   { icon: "user", title: "No account, no email", body: "There's nothing to sign up for. We don't know who you are, and we don't need to." },
   { icon: "tag", title: "No paid plan. Ever.", body: "No Pro tier, no credits, no \"upgrade to convert files over 100 MB\". Every feature here is the whole product, for everyone." },
   { icon: "drop", title: "No watermarks, no catch", body: "What you download is your file in its new shape. No logo stamped on it, no lower quality to push you somewhere." },
-  { icon: "eye", title: "No tracking", body: "No cookies, no analytics, no ad trackers. The only thing this page remembers is light or dark mode." },
+  { icon: "eye", title: "No tracking", body: "No cookies, no analytics, no trackers following you around. The only thing this page remembers is light or dark mode." },
 ];
 
 const DEAL_ICONS: Record<string, React.ReactNode> = {
@@ -50,7 +52,8 @@ const STEPS = [
 const FAQ = [
   {
     q: "How is this free?",
-    a: "Paid converters pay to upload, process and store your files on their servers. Morphy has no servers to pay for: this page is plain files, and your own device does the converting. That costs us nothing, so it costs you nothing.",
+    a: "Paid converters pay to upload, process and store your files on their servers. Morphy has no servers to pay for: this page is plain files, and your own device does the converting. That costs us nothing, so it costs you nothing." +
+      (COFFEE_URL ? " If you'd like to say thanks, there's a coffee link, which is entirely optional and unlocks nothing." : ""),
   },
   {
     q: "Will there be a paid version later?",
@@ -235,6 +238,8 @@ export default function Home() {
           </div>
         </section>
 
+        <CoffeeCard />
+
         <section className="section final">
           <div className="card final-card">
             <Morphy mood="happy" size={120} />
@@ -252,6 +257,7 @@ export default function Home() {
           Morphy runs on open-source engines: ffmpeg.wasm, pdf.js, pdf-lib, mammoth, ExcelJS, fflate and heic2any. Thanks to everyone who builds them.
         </p>
         <p className="muted">Nothing uploaded. Nothing stored. No accounts, no cookies, no paid plans.</p>
+        <CoffeeLink className="coffee-footer">Like Morphy? Buy him a coffee</CoffeeLink>
       </footer>
     </>
   );
