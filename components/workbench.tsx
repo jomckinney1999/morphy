@@ -5,6 +5,7 @@ import { Morphy, type Mood } from "./morphy";
 import { CoffeeLink } from "./coffee";
 import { KIND_TONE, planFor, type Plan, type Target } from "@/lib/formats";
 import { FriendlyError, type Output } from "@/lib/convert/types";
+import { fetchLink, parseLink } from "@/lib/fetch-link";
 
 type Status = "ready" | "working" | "done" | "error";
 type Result = { name: string; url: string; size: number };
@@ -39,6 +40,10 @@ export function Workbench() {
   const inputRef = useRef<HTMLInputElement>(null);
   const aborts = useRef(new Map<string, AbortController>());
   const dragDepth = useRef(0);
+  const [link, setLink] = useState("");
+  const [fetching, setFetching] = useState<{ host: string; received: number; total: number | null } | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const linkAbort = useRef<AbortController | null>(null);
 
   const update = (id: string, patch: Partial<Item>) =>
     setItems((list) => list.map((it) => (it.id === id ? { ...it, ...patch } : it)));
@@ -53,9 +58,45 @@ export function Workbench() {
     if (list.some((f) => !planFor(f).known)) setFlash("confused");
   }, []);
 
-  // Drop anywhere on the page, and paste (⌘V / Ctrl+V) files straight in.
+  /** A link to a file: fetched straight from that site into this tab, then queued like a dropped file. */
+  const grabLink = useCallback(
+    async (text: string) => {
+      const url = parseLink(text);
+      if (!url) {
+        setLinkError("That doesn't look like a web link. It should start with https://");
+        return;
+      }
+      linkAbort.current?.abort();
+      const ac = new AbortController();
+      linkAbort.current = ac;
+      setLinkError(null);
+      setFetching({ host: url.hostname, received: 0, total: null });
+      try {
+        const file = await fetchLink(url, {
+          signal: ac.signal,
+          onProgress: (received, total) => setFetching({ host: url.hostname, received, total }),
+        });
+        add([file]);
+        setLink("");
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") {
+          setLinkError(e instanceof FriendlyError ? e.message : "Couldn't fetch that link.");
+          setFlash("confused");
+        }
+      } finally {
+        if (linkAbort.current === ac) {
+          linkAbort.current = null;
+          setFetching(null);
+        }
+      }
+    },
+    [add],
+  );
+
+  // Drop anywhere on the page (files, or a link dragged from another tab), and paste files or links.
   useEffect(() => {
-    const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
+    const hasFiles = (e: DragEvent) =>
+      !!e.dataTransfer && (e.dataTransfer.types.includes("Files") || e.dataTransfer.types.includes("text/uri-list"));
     const enter = (e: DragEvent) => { if (!hasFiles(e)) return; dragDepth.current++; setDragging(true); };
     const leave = () => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false); };
     const over = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault(); };
@@ -66,13 +107,19 @@ export function Workbench() {
       setDragging(false);
       if (e.dataTransfer?.files.length) {
         add(e.dataTransfer.files);
-        document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const uri = e.dataTransfer?.getData("text/uri-list").split("\n").find((l) => l && !l.startsWith("#"));
+        if (uri) grabLink(uri.trim());
+        else return;
       }
+      document.getElementById("workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     const paste = (e: ClipboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      if (e.clipboardData?.files.length) { e.preventDefault(); add(e.clipboardData.files); }
+      if (e.clipboardData?.files.length) { e.preventDefault(); add(e.clipboardData.files); return; }
+      const text = e.clipboardData?.getData("text/plain") ?? "";
+      if (parseLink(text)) { e.preventDefault(); setLink(text.trim()); grabLink(text); }
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);
@@ -86,7 +133,7 @@ export function Workbench() {
       window.removeEventListener("drop", drop);
       window.removeEventListener("paste", paste);
     };
-  }, [add]);
+  }, [add, grabLink]);
 
   useEffect(() => {
     if (!flash) return;
@@ -142,7 +189,7 @@ export function Workbench() {
   const working = items.find((i) => i.status === "working");
   // One gentle thank-you link, on the newest finished file only.
   const newestDone = items.find((i) => i.status === "done")?.id;
-  const mood: Mood = dragging ? "hungry" : working ? "chewing" : flash ?? "idle";
+  const mood: Mood = dragging ? "hungry" : working || fetching ? "chewing" : flash ?? "idle";
   const tone = working ? KIND_TONE[working.plan.kind] : items[0] ? KIND_TONE[items[0].plan.kind] : "violet";
 
   return (
@@ -159,7 +206,7 @@ export function Workbench() {
         <Morphy mood={mood} size={items.length ? 120 : 190} />
         <div className="dropzone-copy">
           <p className="dropzone-title">
-            {dragging ? "Let go. He's hungry." : working ? "Morphing…" : items.length ? "Feed him another" : "Drop a file on Morphy"}
+            {dragging ? "Let go. He's hungry." : fetching ? "Fetching…" : working ? "Morphing…" : items.length ? "Feed him another" : "Drop a file on Morphy"}
           </p>
           <p className="dropzone-sub">
             or <span className="linkish">choose files</span><span className="paste-hint"> · or paste with <kbd>⌘V</kbd></span>
@@ -173,6 +220,47 @@ export function Workbench() {
           onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ""; }}
         />
       </div>
+
+      <form
+        className="link-row"
+        onSubmit={(e) => { e.preventDefault(); if (link.trim() && !fetching) grabLink(link); }}
+        aria-label="Convert a file from a link"
+      >
+        <span className="link-icon" aria-hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+        </span>
+        <label htmlFor="link-input" className="sr-only">Link to a file</label>
+        <input
+          id="link-input"
+          type="text"
+          inputMode="url"
+          enterKeyHint="go"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="…or paste a link to a file"
+          value={link}
+          onChange={(e) => { setLink(e.target.value); setLinkError(null); }}
+          onPaste={(e) => {
+            const text = e.clipboardData.getData("text/plain");
+            if (parseLink(text)) { e.preventDefault(); setLink(text.trim()); grabLink(text); }
+          }}
+          disabled={!!fetching}
+        />
+        {fetching ? (
+          <button type="button" className="link-btn is-busy" onClick={() => linkAbort.current?.abort()}>
+            <span className="mono">
+              {fetching.total ? `${Math.round((fetching.received / fetching.total) * 100)}%` : formatBytes(fetching.received)}
+            </span>
+            Cancel
+          </button>
+        ) : (
+          <button type="submit" className="link-btn" disabled={!link.trim()}>Fetch</button>
+        )}
+      </form>
+      {fetching && (
+        <p className="link-status" aria-live="polite">Fetching from {fetching.host}, straight into this tab. Nothing goes through Morphy&apos;s side.</p>
+      )}
+      {linkError && <p className="file-error link-error" role="alert">{linkError}</p>}
 
       {items.length > 0 && (
         <ul className="queue" aria-live="polite">

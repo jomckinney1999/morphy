@@ -10,6 +10,8 @@ The page deliberately does **not** promise "no ads"; the owner wants to keep tha
 
 **Tips, never a toll:** a Buy Me a Coffee link (`lib/site.ts`, `components/coffee.tsx`) appears on the page, in the footer and once on the newest finished conversion. It's a plain link, never their widget script (that would track every visitor), and it unlocks nothing. The page is https://buymeacoffee.com/jojodoesdata (the default in `lib/site.ts`); `NEXT_PUBLIC_COFFEE_URL` overrides it, and an empty value hides every coffee link.
 
+**Links are fetched by the visitor's browser, never by us** (`lib/fetch-link.ts`, decided 2026-12-02). A pasted or dragged-in link is fetched straight from that site with `credentials: "omit"` and `referrerPolicy: "no-referrer"`, so it only works where the site sends CORS headers, and a blocked one gets a plain "download it and drop it in". Don't add a proxy: it would put files through a server and break "nothing uploaded". Video-site links (YouTube, TikTok, Instagram) are out of scope on purpose: terms of service and copyright, and they'd need a server.
+
 Being upfront about limits is also a requirement: when a conversion can't be done, say so plainly (`NOT_YET` in `lib/formats.ts`, `FriendlyError` messages), and never claim support we don't have.
 
 ## Things that will bite

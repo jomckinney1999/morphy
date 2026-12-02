@@ -33,6 +33,7 @@ The tip links point at https://buymeacoffee.com/jojodoesdata by default (`lib/si
 
 - `lib/formats.ts`: the catalogue. Every input format, what it can become, and which converter does it. The page's format table and each file's choices are both read from here.
 - `lib/convert/*`: one module per engine. They're loaded only when someone converts that kind of file.
-- `components/workbench.tsx`: the drop zone and the file queue.
+- `components/workbench.tsx`: the drop zone, the link box and the file queue.
+- `lib/fetch-link.ts`: fetching a pasted or dragged-in link, straight from that site into the browser (no proxy, so it works where the site allows cross-site fetches).
 - `components/morphy.tsx`: the mascot and his moods (idle, hungry, chewing, happy, confused).
 - `app/page.tsx`: the page copy, including the promises, the limits and the FAQ.

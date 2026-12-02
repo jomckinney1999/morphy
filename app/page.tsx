@@ -38,13 +38,17 @@ const LIMITS = [
     body: "Converting your first video or song downloads ffmpeg, about 31 MB, from this site. Your browser keeps it after that. Images, data and documents need nothing extra.",
   },
   {
+    title: "Some links won't fetch",
+    body: "Morphy fetches a link straight from that site into your browser, with nothing in between. Browsers only allow that when the site permits it. GitHub, Wikipedia and most file hosts do; many other sites don't, and links behind a sign-in never will. When one says no, Morphy tells you, and downloading the file and dropping it in works the same.",
+  },
+  {
     title: "Not every format, yet",
     body: "Some conversions need software that doesn't run in a browser yet. They're listed below, so you know before you try.",
   },
 ];
 
 const STEPS = [
-  { n: "1", title: "Drop", body: "Drag a file onto Morphy, pick it from your device, or paste it." },
+  { n: "1", title: "Drop", body: "Drag a file onto Morphy, pick it from your device, paste it, or paste a link to it." },
   { n: "2", title: "Pick a shape", body: "He only offers what he can actually make from that file." },
   { n: "3", title: "Keep it", body: "Download the result. The original never left your device." },
 ];
@@ -61,11 +65,15 @@ const FAQ = [
   },
   {
     q: "Do my files really stay on my device?",
-    a: "Yes. Open your browser's network panel while you convert and you'll see no upload. The only downloads are the page itself and, the first time you convert a video or song, the video engine.",
+    a: "Yes. Open your browser's network panel while you convert and you'll see no upload. The only downloads are the page itself, the video engine the first time you convert a video or song, and any link you paste, which comes straight from that site to you.",
   },
   {
     q: "Is there a file size limit?",
     a: "Not one we set. The limits are your device's: how much memory it has, and roughly 2 GB of output for a video. Most photos, songs, documents and phone videos are far under that.",
+  },
+  {
+    q: "Can I convert a file from a link?",
+    a: "Yes: paste a link to a file (a .pdf, .jpg, .mp4, .csv…) into the box under Morphy, or drag the link in from another tab. Your browser fetches it directly from that site; it never passes through us. It works when the site allows it, which GitHub, Wikipedia and most file hosts do. Links to videos on YouTube, TikTok and the like aren't files, so they won't work, and Morphy won't try to get around that.",
   },
   {
     q: "Does it work on my phone?",
